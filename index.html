@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صافي | تنقية الصوت من الضوضاء</title>
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D8%B5%D8%A7%D9%81%D9%8A%20-%20%D8%AA%D9%86%D9%82%D9%8A%D8%A9%20%D8%A7%D9%84%D8%B5%D9%88%D8%AA%22%2C%22short_name%22%3A%22%D8%B5%D8%A7%D9%81%D9%8A%22%2C%22description%22%3A%22%D8%AA%D9%86%D9%82%D9%8A%D8%A9%20%D8%A7%D9%84%D8%B5%D9%88%D8%AA%20%D9%85%D9%86%20%D8%A7%D9%84%D8%B6%D9%88%D8%B6%D8%A7%D8%A1%D8%8C%20%D9%8A%D8%B4%D8%AA%D8%BA%D9%84%20%D8%A8%D8%AF%D9%88%D9%86%20%D8%A5%D9%86%D8%AA%D8%B1%D9%86%D8%AA%22%2C%22start_url%22%3A%22.%22%2C%22scope%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22ar%22%2C%22background_color%22%3A%22%230b1220%22%2C%22theme_color%22%3A%22%230b1220%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2527%2520viewBox%253D%25270%25200%2520512%2520512%2527%253E%253Crect%2520width%253D%2527512%2527%2520height%253D%2527512%2527%2520rx%253D%252796%2527%2520fill%253D%2527%25230b1220%2527%252F%253E%253Cg%2520stroke%253D%2527%25232dd4bf%2527%2520stroke-width%253D%252730%2527%2520stroke-linecap%253D%2527round%2527%253E%253Cline%2520x1%253D%2527146%2527%2520y1%253D%2527216%2527%2520y2%253D%2527296%2527%252F%253E%253Cline%2520x1%253D%2527226%2527%2520y1%253D%2527156%2527%2520y2%253D%2527356%2527%252F%253E%253Cline%2520x1%253D%2527306%2527%2520y1%253D%2527196%2527%2520y2%253D%2527316%2527%252F%253E%253Cline%2520x1%253D%2527386%2527%2520y1%253D%2527226%2527%2520y2%253D%2527286%2527%252F%253E%253C%252Fg%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D">
+<style>
+  :root {
+    --bg: #0b1220;
+    --card: #131d33;
+    --card2: #1a2742;
+    --accent: #2dd4bf;
+    --accent-dim: #1a8f81;
+    --text: #e8eef7;
+    --muted: #8fa3bf;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+    padding-bottom: 60px;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  header { text-align: center; padding: 24px 0 8px; }
+  header h1 { margin: 0; font-size: 34px; color: var(--accent); letter-spacing: 1px; }
+  header p { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .pill {
+    display: none;
+    margin: 12px auto 0;
+    width: fit-content;
+    background: var(--card2);
+    color: var(--accent);
+    border: 1px solid var(--accent-dim);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 20px;
+    margin-top: 18px;
+    border: 1px solid #22304f;
+  }
+  .card h2 { margin: 0 0 14px; font-size: 17px; color: var(--text); }
+  .hidden { display: none !important; }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    padding: 14px 18px;
+    width: 100%;
+    transition: transform 0.08s, opacity 0.2s;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-accent { background: var(--accent); color: #04201c; font-weight: bold; }
+  .btn-ghost { background: var(--card2); color: var(--text); border: 1px solid #2c3d63; }
+  .btn-rec { background: var(--danger); color: #2b0808; font-weight: bold; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row button { width: 50%; }
+  .or { text-align: center; color: var(--muted); margin: 12px 0; font-size: 14px; }
+  .file-info {
+    background: var(--card2);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .file-info .dur { color: var(--accent); font-weight: bold; }
+  audio { width: 100%; margin: 6px 0 12px; border-radius: 12px; }
+  .field { margin-top: 16px; }
+  .field label { display: flex; justify-content: space-between; font-size: 14px; color: var(--text); margin-bottom: 6px; }
+  .field label .val { color: var(--accent); font-weight: bold; }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 32px;
+  }
+  .switch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    font-size: 14px;
+  }
+  .switch-row small { display: block; color: var(--muted); margin-top: 2px; }
+  .switch { position: relative; width: 52px; height: 30px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-ui {
+    position: absolute; inset: 0;
+    background: var(--card2);
+    border: 1px solid #2c3d63;
+    border-radius: 999px;
+    transition: 0.2s;
+  }
+  .slider-ui:before {
+    content: "";
+    position: absolute;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--muted);
+    top: 3px; right: 4px;
+    transition: 0.2s;
+  }
+  .switch input:checked + .slider-ui { background: var(--accent-dim); border-color: var(--accent); }
+  .switch input:checked + .slider-ui:before { transform: translateX(-21px); background: #fff; }
+  .progress {
+    height: 10px;
+    background: var(--card2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 14px;
+  }
+  .progress > div {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.15s;
+  }
+  .status { text-align: center; color: var(--muted); font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .error { color: var(--danger); }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; line-height: 1.8; }
+  .tab-btns { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tab-btns button { width: 50%; padding: 10px; font-size: 14px; }
+  .tab-btns .active { background: var(--accent); color: #04201c; font-weight: bold; border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>صافي</h1>
+    <p>نظّف صوتك من الضوضاء وحسّن وضوحه.<br>يشتغل بدون إنترنت، وكل المعالجة داخل جوالك، ما يُرفع أي ملف.</p>
+    <div class="pill" id="offlinePill">✓ جاهز يشتغل بدون إنترنت</div>
+  </header>
+
+  <div class="card">
+    <h2>١ · سجّل أو ارفع مقطعك</h2>
+    <button class="btn-accent" id="recBtn">🎙️ اضغط وابدأ التسجيل</button>
+    <div class="or">أو</div>
+    <button class="btn-ghost" id="uploadBtn">📁 ارفع ملفًا صوتيًا</button>
+    <input type="file" id="fileInput" accept="audio/*" class="hidden">
+  </div>
+
+  <div class="card hidden" id="clipCard">
+    <h2>٢ · المقطع</h2>
+    <div class="file-info">
+      <span id="clipName">مقطع</span>
+      <span class="dur" id="clipDur"></span>
+    </div>
+    <div class="field">
+      <label><span>قص من البداية</span><span class="val" id="trimStartVal">٠ ث</span></label>
+      <input type="range" id="trimStart" min="0" max="100" value="0" step="0.1">
+    </div>
+    <div class="field">
+      <label><span>قص من النهاية</span><span class="val" id="trimEndVal">٠ ث</span></label>
+      <input type="range" id="trimEnd" min="0" max="100" value="0" step="0.1">
+    </div>
+  </div>
+
+  <div class="card hidden" id="settingsCard">
+    <h2>٣ · الإعدادات</h2>
+    <div class="field">
+      <label><span>قوة إزالة الضوضاء</span><span class="val" id="strengthVal">٧٠٪</span></label>
+      <input type="range" id="strength" min="0" max="100" value="70">
+    </div>
+    <div class="field">
+      <label><span>رفع الصوت</span><span class="val" id="gainVal">+٦</span></label>
+      <input type="range" id="gain" min="0" max="18" value="6">
+    </div>
+    <div class="switch-row">
+      <span>تحسين الوضوح<small>يبرز نبرة الصوت ويخليها أوضح</small></span>
+      <label class="switch"><input type="checkbox" id="clarity" checked><span class="slider-ui"></span></label>
+    </div>
+    <div class="field">
+      <button class="btn-accent" id="processBtn">✨ نقّي الصوت</button>
+      <div class="progress hidden" id="progressWrap"><div id="progressBar"></div></div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <h2>النتيجة 🎉</h2>
+    <div class="tab-btns">
+      <button class="active" id="tabResult">النتيجة</button>
+      <button id="tabOriginal">الأصل</button>
+    </div>
+    <audio id="player" controls></audio>
+    <button class="btn-accent" id="downloadBtn">⬇️ تحميل النتيجة</button>
+  </div>
+
+  <footer>
+    كل المعالجة تتم على جهازك، خصوصيتك محفوظة.<br>
+    صُنع لبراء 🤍
+  </footer>
+</div>
+
+<script>
+// Safi DSP core: spectral-subtraction noise reduction, dependency-free.
+// Works in browser and Node (for testing).
+(function (global) {
+  'use strict';
+
+  var FFT_SIZE = 2048;
+  var HOP = 512;
+
+  function hann(n) {
+    var w = new Float32Array(n);
+    for (var i = 0; i < n; i++) w[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1));
+    return w;
+  }
+
+  // In-place iterative radix-2 FFT. re/im are Float32Array of length n (power of 2).
+  function fft(re, im) {
+    var n = re.length;
+    var i, j, k;
+    for (i = 1, j = 0; i < n; i++) {
+      var bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        var tr = re[i]; re[i] = re[j]; re[j] = tr;
+        var ti = im[i]; im[i] = im[j]; im[j] = ti;
+      }
+    }
+    for (var len = 2; len <= n; len <<= 1) {
+      var ang = (-2 * Math.PI) / len;
+      var wr = Math.cos(ang), wi = Math.sin(ang);
+      var half = len >> 1;
+      for (i = 0; i < n; i += len) {
+        var cwr = 1, cwi = 0;
+        for (k = 0; k < half; k++) {
+          var a = i + k, b = i + k + half;
+          var vr = re[b] * cwr - im[b] * cwi;
+          var vi = re[b] * cwi + im[b] * cwr;
+          re[b] = re[a] - vr; im[b] = im[a] - vi;
+          re[a] += vr; im[a] += vi;
+          var nwr = cwr * wr - cwi * wi;
+          cwi = cwr * wi + cwi * wr;
+          cwr = nwr;
+        }
+      }
+    }
+  }
+
+  function ifft(re, im) {
+    var n = re.length, i;
+    for (i = 0; i < n; i++) im[i] = -im[i];
+    fft(re, im);
+    for (i = 0; i < n; i++) { re[i] /= n; im[i] = -im[i] / n; }
+  }
+
+  function frameMagnitudes(samples, start, win, re, im, mags) {
+    var N = FFT_SIZE, k;
+    for (k = 0; k < N; k++) {
+      var idx = start + k;
+      re[k] = idx < samples.length ? samples[idx] * win[k] : 0;
+      im[k] = 0;
+    }
+    fft(re, im);
+    var bins = N / 2 + 1;
+    for (k = 0; k < bins; k++) mags[k] = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+  }
+
+  function percentile(sortedArr, p) {
+    if (!sortedArr.length) return 0;
+    var idx = Math.min(sortedArr.length - 1, Math.floor((p / 100) * sortedArr.length));
+    return sortedArr[idx];
+  }
+
+  // Async spectral subtraction. samples: Float32Array mono.
+  // strength: 0..1. onProgress(0..1). Returns Promise<Float32Array>.
+  function spectralSubtract(samples, strength, onProgress) {
+    var N = FFT_SIZE, bins = N / 2 + 1;
+    var win = hann(N);
+    var numFrames = Math.max(1, Math.floor((samples.length - N) / HOP) + 1);
+    var re = new Float32Array(N), im = new Float32Array(N);
+    var mags = new Float32Array(bins);
+
+    // Pass 1: frame energies, find quiet frames for the noise profile.
+    var energies = new Float32Array(numFrames);
+    var f, k;
+    for (f = 0; f < numFrames; f++) {
+      frameMagnitudes(samples, f * HOP, win, re, im, mags);
+      var e = 0;
+      for (k = 0; k < bins; k++) e += mags[k] * mags[k];
+      energies[f] = e;
+    }
+    var sortedE = Array.prototype.slice.call(energies).sort(function (a, b) { return a - b; });
+    var noiseThresh = percentile(sortedE, 20);
+
+    // Pass 2: average magnitude spectrum of the quietest frames = noise profile.
+    var noise = new Float32Array(bins);
+    var noiseCount = 0;
+    for (f = 0; f < numFrames; f++) {
+      if (energies[f] <= noiseThresh) {
+        frameMagnitudes(samples, f * HOP, win, re, im, mags);
+        for (k = 0; k < bins; k++) noise[k] += mags[k];
+        noiseCount++;
+      }
+    }
+    if (noiseCount === 0) { for (k = 0; k < bins; k++) noise[k] = 0; }
+    else { for (k = 0; k < bins; k++) noise[k] /= noiseCount; }
+
+    // Smooth the noise profile slightly across bins.
+    var smoothed = new Float32Array(bins);
+    for (k = 0; k < bins; k++) {
+      var a = noise[Math.max(0, k - 1)], b = noise[k], c = noise[Math.min(bins - 1, k + 1)];
+      smoothed[k] = (a + 2 * b + c) / 4;
+    }
+    noise = smoothed;
+
+    var alpha = 0.8 + strength * 3.2;   // over-subtraction factor
+    var beta = 0.02 + strength * 0.05;  // spectral floor relative to noise
+    var minGain = 0.04;                 // never attenuate more than this
+
+    return new Promise(function (resolve) {
+      var out = new Float32Array(samples.length + N);
+      var norm = new Float32Array(samples.length + N);
+      var prevGain = new Float32Array(bins);
+      var frameRe = new Float32Array(N), frameIm = new Float32Array(N);
+      var f = 0;
+
+      function processChunk() {
+        var end = Math.min(numFrames, f + 250);
+        for (; f < end; f++) {
+          var start = f * HOP, k;
+          for (k = 0; k < N; k++) {
+            var idx = start + k;
+            frameRe[k] = idx < samples.length ? samples[idx] * win[k] : 0;
+            frameIm[k] = 0;
+          }
+          fft(frameRe, frameIm);
+          for (k = 0; k < bins; k++) {
+            var mag = Math.sqrt(frameRe[k] * frameRe[k] + frameIm[k] * frameIm[k]);
+            var clean = mag - alpha * noise[k];
+            var floor = beta * noise[k];
+            if (clean < floor) clean = floor;
+            var gain = mag > 1e-10 ? clean / mag : 1;
+            if (gain < minGain) gain = minGain;
+            if (gain > 1) gain = 1;
+            // temporal smoothing of gains reduces musical noise
+            gain = 0.55 * prevGain[k] + 0.45 * gain;
+            prevGain[k] = gain;
+            frameRe[k] *= gain; frameIm[k] *= gain;
+          }
+          // mirror the spectrum (conjugate symmetry) before ifft
+          for (k = bins; k < N; k++) {
+            var m = N - k;
+            frameRe[k] = frameRe[m]; frameIm[k] = -frameIm[m];
+          }
+          ifft(frameRe, frameIm);
+          for (k = 0; k < N; k++) {
+            var idx2 = start + k;
+            out[idx2] += frameRe[k] * win[k];
+            norm[idx2] += win[k] * win[k];
+          }
+        }
+        if (onProgress) onProgress(f / numFrames);
+        if (f < numFrames) setTimeout(processChunk, 0);
+        else {
+          for (var i = 0; i < out.length; i++) {
+            if (norm[i] > 1e-6) out[i] /= norm[i];
+          }
+          resolve(out.subarray(0, samples.length));
+        }
+      }
+      processChunk();
+    });
+  }
+
+  // Encode Float32Array mono samples as a 16-bit PCM WAV ArrayBuffer.
+  function encodeWav(samples, sampleRate) {
+    var n = samples.length;
+    var buffer = new ArrayBuffer(44 + n * 2);
+    var view = new DataView(buffer);
+    function writeStr(off, s) { for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); }
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + n * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);       // PCM
+    view.setUint16(22, 1, true);       // mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) {
+      var s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+    return buffer;
+  }
+
+  function decodeWav(arrayBuffer) {
+    var view = new DataView(arrayBuffer);
+    // minimal PCM parser: find 'data' chunk
+    var pos = 12, sampleRate = 44100, bits = 16, channels = 1, dataOff = 44, dataLen = arrayBuffer.byteLength - 44;
+    while (pos + 8 <= arrayBuffer.byteLength) {
+      var id = String.fromCharCode(view.getUint8(pos), view.getUint8(pos + 1), view.getUint8(pos + 2), view.getUint8(pos + 3));
+      var size = view.getUint32(pos + 4, true);
+      if (id === 'fmt ') {
+        channels = view.getUint16(pos + 10, true);
+        sampleRate = view.getUint32(pos + 12, true);
+        bits = view.getUint16(pos + 22, true);
+      } else if (id === 'data') {
+        dataOff = pos + 8; dataLen = size; break;
+      }
+      pos += 8 + size + (size % 2);
+    }
+    var count = Math.floor(dataLen / (bits / 8) / channels);
+    var out = new Float32Array(count);
+    for (var i = 0; i < count; i++) {
+      var off = dataOff + i * channels * (bits / 8);
+      out[i] = bits === 16 ? view.getInt16(off, true) / 0x8000 : view.getUint8(off) / 128 - 1;
+    }
+    return { samples: out, sampleRate: sampleRate };
+  }
+
+  var api = { spectralSubtract: spectralSubtract, encodeWav: encodeWav, decodeWav: decodeWav };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else global.SafiDSP = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = {
+    ctx: null,
+    audioBuffer: null,
+    duration: 0,
+    origUrl: null,
+    resultUrl: null,
+    resultBlob: null,
+    recorder: null,
+    chunks: [],
+    recTimer: null,
+    recStart: 0,
+    stream: null
+  };
+
+  function arNum(x, decimals) {
+    return Number(x).toLocaleString('ar-EG', { maximumFractionDigits: decimals == null ? 1 : decimals });
+  }
+  function fmtTime(sec) {
+    var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function setStatus(msg, isError) {
+    var el = $('status');
+    el.textContent = msg || '';
+    el.className = 'status' + (isError ? ' error' : '');
+  }
+  function setProgress(p) {
+    $('progressWrap').classList.remove('hidden');
+    $('progressBar').style.width = Math.round(p * 100) + '%';
+  }
+  function hideProgress() { $('progressWrap').classList.add('hidden'); }
+
+  function ensureCtx() {
+    if (!state.ctx) state.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (state.ctx.state === 'suspended') return state.ctx.resume().then(function () { return state.ctx; });
+    return Promise.resolve(state.ctx);
+  }
+
+  // ---------- load audio ----------
+  function loadBlob(blob, name) {
+    setStatus('جاري قراءة المقطع...');
+    return ensureCtx().then(function (ctx) {
+      return blob.arrayBuffer().then(function (ab) {
+        return ctx.decodeAudioData(ab);
+      });
+    }).then(function (buf) {
+      state.audioBuffer = buf;
+      state.duration = buf.duration;
+      if (state.origUrl) URL.revokeObjectURL(state.origUrl);
+      state.origUrl = URL.createObjectURL(blob);
+      $('clipName').textContent = name;
+      $('clipDur').textContent = fmtTime(buf.duration);
+      $('trimStart').max = buf.duration;
+      $('trimEnd').max = buf.duration;
+      $('trimStart').value = 0; $('trimEnd').value = 0;
+      $('trimStartVal').textContent = '٠ ث';
+      $('trimEndVal').textContent = '٠ ث';
+      $('clipCard').classList.remove('hidden');
+      $('settingsCard').classList.remove('hidden');
+      setStatus('');
+      // reset previous result
+      state.resultUrl = null; state.resultBlob = null;
+      $('resultCard').classList.add('hidden');
+      setTab(false);
+    }).catch(function () {
+      setStatus('ما قدرت أفتح هذا الملف، جرب ملفًا صوتيًا آخر.', true);
+    });
+  }
+
+  // ---------- recording ----------
+  var recBtn = $('recBtn');
+  function updateRecBtn() {
+    if (state.recorder) {
+      var sec = (Date.now() - state.recStart) / 1000;
+      recBtn.textContent = '⏹️ إيقاف التسجيل (' + fmtTime(sec) + ')';
+      recBtn.className = 'btn-rec';
+    } else {
+      recBtn.textContent = '🎙️ اضغط وابدأ التسجيل';
+      recBtn.className = 'btn-accent';
+    }
+  }
+  recBtn.addEventListener('click', function () {
+    if (state.recorder) { state.recorder.stop(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setStatus('المتصفح ما يدعم التسجيل، جرب كروم.', true); return;
+    }
+    navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false }
+    }).then(function (stream) {
+      state.stream = stream;
+      state.chunks = [];
+      var rec = new MediaRecorder(stream);
+      state.recorder = rec;
+      rec.ondataavailable = function (e) { if (e.data.size) state.chunks.push(e.data); };
+      rec.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        state.recorder = null;
+        clearInterval(state.recTimer);
+        updateRecBtn();
+        var blob = new Blob(state.chunks, { type: rec.mimeType || 'audio/webm' });
+        loadBlob(blob, 'تسجيل ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }));
+      };
+      rec.start();
+      state.recStart = Date.now();
+      state.recTimer = setInterval(updateRecBtn, 500);
+      updateRecBtn();
+    }).catch(function () {
+      setStatus('ما قدرت أوصل للمايك، اسمح للموقع باستخدام الميكروفون وحاول مرة ثانية.', true);
+    });
+  });
+
+  // ---------- upload ----------
+  $('uploadBtn').addEventListener('click', function () { $('fileInput').click(); });
+  $('fileInput').addEventListener('change', function (e) {
+    var f = e.target.files[0];
+    if (f) loadBlob(f, f.name);
+    e.target.value = '';
+  });
+
+  // ---------- sliders ----------
+  $('strength').addEventListener('input', function () { $('strengthVal').textContent = arNum(this.value, 0) + '٪'; });
+  $('gain').addEventListener('input', function () { $('gainVal').textContent = '+' + arNum(this.value, 0); });
+  $('trimStart').addEventListener('input', function () { $('trimStartVal').textContent = arNum(this.value) + ' ث'; });
+  $('trimEnd').addEventListener('input', function () { $('trimEndVal').textContent = arNum(this.value) + ' ث'; });
+
+  // ---------- processing ----------
+  function toMono(buf) {
+    var ch0 = buf.getChannelData(0);
+    if (buf.numberOfChannels === 1) return ch0.slice();
+    var out = new Float32Array(buf.length);
+    for (var c = 0; c < buf.numberOfChannels; c++) {
+      var d = buf.getChannelData(c);
+      for (var i = 0; i < d.length; i++) out[i] += d[i] / buf.numberOfChannels;
+    }
+    return out;
+  }
+
+  function renderChain(cleaned, sr, gainDb, clarity) {
+    var off = new OfflineAudioContext(1, cleaned.length, sr);
+    var b = off.createBuffer(1, cleaned.length, sr);
+    b.copyToChannel(cleaned, 0);
+    var src = off.createBufferSource();
+    src.buffer = b;
+    var hp = off.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 75; hp.Q.value = 0.7;
+    src.connect(hp);
+    var last = hp;
+    if (clarity) {
+      var shelf = off.createBiquadFilter();
+      shelf.type = 'highshelf'; shelf.frequency.value = 3000; shelf.gain.value = 4;
+      last.connect(shelf); last = shelf;
+    }
+    var comp = off.createDynamicsCompressor();
+    comp.threshold.value = -20; comp.knee.value = 12; comp.ratio.value = 4;
+    comp.attack.value = 0.004; comp.release.value = 0.2;
+    var lim = off.createDynamicsCompressor();
+    lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20;
+    lim.attack.value = 0.001; lim.release.value = 0.1;
+    var g = off.createGain();
+    g.gain.value = Math.pow(10, gainDb / 20);
+    last.connect(comp); comp.connect(lim); lim.connect(g); g.connect(off.destination);
+    src.start();
+    return off.startRendering();
+  }
+
+  $('processBtn').addEventListener('click', function () {
+    if (!state.audioBuffer) return;
+    var btn = this;
+    btn.disabled = true;
+    btn.style.opacity = 0.5;
+    setStatus('جاري التنقية...');
+    setProgress(0.02);
+
+    var sr = state.audioBuffer.sampleRate;
+    var mono = toMono(state.audioBuffer);
+    var startSec = Math.min(parseFloat($('trimStart').value), state.duration - 0.1);
+    var endCut = Math.min(parseFloat($('trimEnd').value), state.duration - startSec - 0.1);
+    if (endCut < 0) endCut = 0;
+    var s0 = Math.floor(startSec * sr);
+    var s1 = Math.min(mono.length, Math.ceil((state.duration - endCut) * sr));
+    if (s1 - s0 < sr * 0.2) { // too short, ignore trim
+      s0 = 0; s1 = mono.length;
+    }
+    mono = mono.slice(s0, s1);
+
+    var strength = parseFloat($('strength').value) / 100;
+    var gainDb = parseFloat($('gain').value);
+    var clarity = $('clarity').checked;
+
+    SafiDSP.spectralSubtract(mono, strength, function (p) {
+      setProgress(0.02 + p * 0.75);
+    }).then(function (cleaned) {
+      setProgress(0.85);
+      return renderChain(cleaned, sr, gainDb, clarity);
+    }).then(function (rendered) {
+      var data = rendered.getChannelData(0);
+      var peak = 0, i;
+      for (i = 0; i < data.length; i++) { var a = Math.abs(data[i]); if (a > peak) peak = a; }
+      if (peak > 0.98) { var sc = 0.98 / peak; for (i = 0; i < data.length; i++) data[i] *= sc; }
+      var wav = SafiDSP.encodeWav(data, sr);
+      if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
+      state.resultBlob = new Blob([wav], { type: 'audio/wav' });
+      state.resultUrl = URL.createObjectURL(state.resultBlob);
+      setProgress(1);
+      setStatus('خلصت ✓');
+      setTimeout(hideProgress, 600);
+      $('resultCard').classList.remove('hidden');
+      setTab(true);
+      $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }).catch(function (err) {
+      setStatus('صار خطأ أثناء المعالجة، جرب مرة ثانية.', true);
+      hideProgress();
+    }).then(function () {
+      btn.disabled = false;
+      btn.style.opacity = 1;
+    });
+  });
+
+  // ---------- result playback / download ----------
+  function setTab(showResult) {
+    var player = $('player');
+    if (showResult && state.resultUrl) {
+      player.src = state.resultUrl;
+      $('tabResult').classList.add('active');
+      $('tabOriginal').classList.remove('active');
+    } else if (state.origUrl) {
+      player.src = state.origUrl;
+      $('tabOriginal').classList.add('active');
+      $('tabResult').classList.remove('active');
+    }
+  }
+  $('tabResult').addEventListener('click', function () { setTab(true); });
+  $('tabOriginal').addEventListener('click', function () { setTab(false); });
+  $('downloadBtn').addEventListener('click', function () {
+    if (!state.resultBlob) return;
+    var a = document.createElement('a');
+    a.href = state.resultUrl;
+    a.download = 'safi-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.wav';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+
+  // ---------- offline readiness ----------
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function () {
+      $('offlinePill').style.display = 'block';
+    }).catch(function () { /* offline pill stays hidden */ });
+  }
+})();
+</script>
+</body>
+</html>
